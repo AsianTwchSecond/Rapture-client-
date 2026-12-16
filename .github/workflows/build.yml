@@ -1,0 +1,42 @@
+name: Build Rappture Client
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # Convenience for phone uploads: if you only uploaded the source zip, unpack it.
+      - name: Extract source zip (only if present and sources are missing)
+        run: |
+          if [ ! -f build.gradle ] && [ -f rappture-client-source.zip ]; then
+            unzip -q -o rappture-client-source.zip
+          fi
+          ls -la
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Gradle 8.12
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Build with Gradle
+        run: gradle build --no-daemon --stacktrace
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: rappture-client-jar
+          path: build/libs/rappture-client-*.jar
+          if-no-files-found: error
