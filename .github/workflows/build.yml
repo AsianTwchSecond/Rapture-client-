@@ -15,8 +15,10 @@ jobs:
       # Convenience for phone uploads: if you only uploaded the source zip, unpack it.
       - name: Extract source zip (only if present and sources are missing)
         run: |
-          if [ ! -f build.gradle ] && [ -f rappture-client-source.zip ]; then
-            unzip -q -o rappture-client-source.zip
+          if [ ! -f build.gradle ]; then
+            for z in *.zip; do
+              [ -f "$z" ] && unzip -q -o "$z"
+            done
           fi
           ls -la
 
@@ -37,6 +39,6 @@ jobs:
       - name: Upload mod JAR
         uses: actions/upload-artifact@v4
         with:
-          name: rappture-client-jar
-          path: build/libs/rappture-client-*.jar
+          name: zalith-client-jar
+          path: build/libs/zalith-client-*.jar
           if-no-files-found: error
